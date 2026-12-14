@@ -77,18 +77,3 @@ List<int> estimatedMinutesBeforeDamage(
   }
   return minutes;
 }
-
-void main() {
-  var i = 0;
-  var dateTime = DateTime.now();
-  print(
-    estimatedMinutesBeforeDamage(2, [
-      UvIndexTime(dateTime: DateTime(2026, 12, 10, 19), uvIndex: 0.0),
-      UvIndexTime(dateTime: DateTime(2026, 12, 10, 20), uvIndex: 8.0),
-      UvIndexTime(dateTime: DateTime(2026, 12, 10, 21), uvIndex: 1.0),
-      UvIndexTime(dateTime: DateTime(2026, 12, 10, 22), uvIndex: 3.0),
-      UvIndexTime(dateTime: DateTime(2026, 12, 10, 23), uvIndex: 0.0),
-    ]).map((e) => '${dateTime.add(Duration(minutes: ++i))} $e').join('\n'),
-  );
-  print(maxSunExposureMinutes(2, 7.0));
-}
