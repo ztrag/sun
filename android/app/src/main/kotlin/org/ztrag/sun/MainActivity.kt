@@ -1,4 +1,4 @@
-package com.example.sun
+package org.ztrag.sun
 
 import io.flutter.embedding.android.FlutterActivity
 
