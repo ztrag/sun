@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sun/daylight/daylight_widget.dart';
 import 'package:sun/presentation/uv_index_summary.dart';
 import 'package:sun/presentation/uv_indices_list_view.dart';
 import 'package:sun/service/location_store.dart';
 import 'package:sun/service/uv_index_fetcher.dart';
+import 'package:sun/util/hovering_item.dart';
+import 'package:sun/util/interpolate_uv_index.dart';
 import 'package:sun/uv/uv_damage_estimator.dart';
 import 'package:sun/uv/uv_index_time.dart';
 
@@ -15,7 +18,7 @@ class UvIndicesWidget extends StatefulWidget {
 
 class _UvIndicesWidgetState extends State<UvIndicesWidget> {
   final ValueNotifier<UvIndexTime?> selected = ValueNotifier(null);
-  final ValueNotifier<UvIndexTime> current = ValueNotifier(
+  final HoveringItem<UvIndexTime> current = HoveringItem(
     UvIndexTime(dateTime: DateTime.now(), uvIndex: 0),
   );
 
@@ -63,7 +66,7 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
       uvIndices.add(uvIndexTime);
     }
     selected.value = closest;
-    current.value = closest ?? current.value;
+    current.value = interpolateUvIndex(DateTime.now(), uvIndices);
     if (mounted) {
       setState(() {});
     }
@@ -94,7 +97,6 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
@@ -104,15 +106,10 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
             builder: (context, value, child) => UvIndexSummary(data: value),
           ),
         ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            UvIndicesListView(data: uvIndices, selected: selected),
-            if (detailUvIndices.isNotEmpty)
-              UvIndicesListView(data: detailUvIndices),
-          ],
-        ),
-        SizedBox(height: 1),
+        DaylightWidget(uvIndices: uvIndices, current: current),
+        UvIndicesListView(data: uvIndices, selected: selected),
+        if (detailUvIndices.isNotEmpty)
+          UvIndicesListView(data: detailUvIndices),
       ],
     );
   }

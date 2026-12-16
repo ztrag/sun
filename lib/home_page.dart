@@ -14,11 +14,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return const Scaffold(
       body: SafeArea(
-        child: Center(
+        child: SingleChildScrollView(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [LocationName(), Expanded(child: UvIndicesWidget())],
+            children: [LocationName(), UvIndicesWidget()],
           ),
         ),
       ),

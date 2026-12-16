@@ -9,9 +9,9 @@ class UvIndexTime {
     this.minutesToBurn,
   });
 
-  UvIndexTime copyWith({int? minutesToBurn}) {
+  UvIndexTime copyWith({DateTime? dateTime, int? minutesToBurn}) {
     return UvIndexTime(
-      dateTime: dateTime,
+      dateTime: dateTime ?? this.dateTime,
       uvIndex: uvIndex,
       minutesToBurn: minutesToBurn ?? this.minutesToBurn,
     );

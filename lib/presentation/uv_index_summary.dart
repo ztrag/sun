@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sun/presentation/uv_index_time_presentation.dart';
 import 'package:sun/uv/uv_index_time.dart';
@@ -34,6 +35,19 @@ class UvIndexSummary extends StatelessWidget {
                       .copyWith(color: Colors.grey),
                 ),
                 Text(data.risk),
+              ],
+            ),
+            SizedBox(width: 20),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Time:',
+                  style: Theme.of(context).textTheme.labelSmall!
+                      .copyWith(color: Colors.grey),
+                ),
+                Text(DateFormat.Hm().format(data.dateTime)),
               ],
             ),
             SizedBox(width: 20),
