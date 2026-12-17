@@ -158,7 +158,7 @@ class _Painter extends CustomPainter {
     final x1 = (t1.hour * 60 + t1.minute) * size.width / (60 * 24);
     final x2 = (t2.hour * 60 + t2.minute) * size.width / (60 * 24);
     canvas.drawRect(
-      Rect.fromLTWH(x1, 0, x2 - x1, size.height - padding),
+      Rect.fromLTWH(x1, 0, x2 - x1, size.height),
       paint,
     );
   }

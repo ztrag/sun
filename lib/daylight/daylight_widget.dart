@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:sun/daylight/daylight_details.dart';
 import 'package:sun/daylight/daylight_plot.dart';
 import 'package:sun/service/location_store.dart';
 import 'package:sun/util/hovering_item.dart';
@@ -22,20 +23,42 @@ class DaylightWidget extends StatelessWidget {
       builder: (context, constraints) {
         final width = min(constraints.maxWidth, 800.0);
         return Center(
-          child: SizedBox(
-            width: width,
-            height: width * 0.33,
-            child: ValueListenableBuilder(
-              valueListenable: LocationStore().latLng,
-              builder: (_, value, _) => value == null
+          child: ListenableBuilder(
+            listenable: LocationStore().latLng,
+            builder: (_, _) {
+              final latLng = LocationStore().latLng.value;
+              return latLng == null
                   ? SizedBox.shrink()
-                  : DaylightPlot(
-                      uvIndices: uvIndices,
-                      current: current,
-                      latitude: value.x,
-                      longitude: value.y,
-                    ),
-            ),
+                  : Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5.0),
+                          child: SizedBox(
+                            width: width,
+                            height: 200,
+                            child: DaylightDetails(
+                              current: current,
+                              latitude: latLng.x,
+                              longitude: latLng.y,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5.0),
+                          child: SizedBox(
+                            width: width,
+                            height: width * 0.5,
+                            child: DaylightPlot(
+                              uvIndices: uvIndices,
+                              current: current,
+                              latitude: latLng.x,
+                              longitude: latLng.y,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+            },
           ),
         );
       },
