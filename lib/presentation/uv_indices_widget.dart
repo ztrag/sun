@@ -48,7 +48,7 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
       onHide: () {
         minuteTick?.cancel();
         minuteTick = null;
-      }
+      },
     );
   }
 
@@ -85,7 +85,6 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
       }
       uvIndices.add(uvIndexTime);
     }
-    selected.value = closest;
     current.value = interpolateUvIndex(DateTime.now(), uvIndices);
     if (mounted) {
       setState(() {});
@@ -96,6 +95,7 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
     final a = selected.value;
     if (a == null || a == uvIndices.last) {
       detailUvIndices = [];
+      setState(() {});
       return;
     }
 

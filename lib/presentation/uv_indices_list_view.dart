@@ -87,7 +87,8 @@ class UvIndicesListView extends StatelessWidget {
                       ? child
                       : InkWell(
                           borderRadius: BorderRadius.circular(6.0),
-                          onTap: () => selected!.value = e,
+                          onTap: () =>
+                              selected!.value = selected!.value == e ? null : e,
                           child: child,
                         ),
                 );
