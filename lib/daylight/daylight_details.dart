@@ -27,7 +27,7 @@ class DaylightDetails extends StatelessWidget {
           longitude,
           current.value.dateTime,
         );
-        final solarTimes = SunTimes(
+        final sunTimes = SunTimes(
           date: current.value.dateTime,
           latitude: latitude,
           longitude: longitude,
@@ -40,6 +40,7 @@ class DaylightDetails extends StatelessWidget {
         );
         final textStyle = Theme.of(context).textTheme.titleMedium!
             .copyWith(color: Colors.black);
+        final nextSunEvent = _nextSunEvent(sunTimes);
         return Stack(
           children: [
             Positioned.fill(
@@ -71,11 +72,30 @@ class DaylightDetails extends StatelessWidget {
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          Icon(
+                            Icons.wb_twilight,
+                            color: Colors.black,
+                            size: 14,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            nextSunEvent == null
+                                ? '-'
+                                : '${nextSunEvent.inMinutes ~/ 60}h'
+                                      ' ${nextSunEvent.inMinutes % 60}m',
+                            style: textStyle,
+                            textScaler: TextScaler.linear(1),
+                          ),
+                        ],
+                      ),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
                           Icon(Icons.light_mode, color: Colors.black, size: 14),
                           SizedBox(width: 4),
                           Text(
-                            '${solarTimes.dayLength.inMinutes ~/ 60}h'
-                            ' ${solarTimes.dayLength.inMinutes % 60}m',
+                            '${sunTimes.dayLength.inMinutes ~/ 60}h'
+                            ' ${sunTimes.dayLength.inMinutes % 60}m',
                             style: textStyle,
                             textScaler: TextScaler.linear(1),
                           ),
@@ -148,6 +168,40 @@ class DaylightDetails extends StatelessWidget {
     final index = (normalized / 22.5).round() % 16;
     return directions[index];
   }
+
+  Duration? _nextSunEvent(SunTimes todaySunTimes) {
+    final ref = current.value.dateTime;
+    final sunriseDifference =
+        todaySunTimes.sunrise.time?.difference(ref) ?? Duration.zero;
+    if (sunriseDifference.inMilliseconds > 0) {
+      return sunriseDifference;
+    }
+
+    final sunsetDifference =
+        todaySunTimes.sunset.time?.difference(ref) ?? Duration.zero;
+    if (sunsetDifference.inMilliseconds > 0) {
+      return sunsetDifference;
+    }
+
+    final timezoneOffset = TimezoneUtil().timezoneOffset(
+      latitude,
+      longitude,
+      current.value.dateTime,
+    );
+    final tomorrowSunTimes = SunTimes(
+      date: DateTime.now().add(Duration(hours: 24)),
+      latitude: latitude,
+      longitude: longitude,
+      utcOffset: timezoneOffset,
+    );
+    final tomorrowSunriseDifference =
+        tomorrowSunTimes.sunrise.time?.difference(ref) ?? Duration.zero;
+    if (tomorrowSunriseDifference.inMilliseconds > 0) {
+      return tomorrowSunriseDifference;
+    }
+
+    return null;
+  }
 }
 
 class _Painter extends CustomPainter {
@@ -159,11 +213,11 @@ class _Painter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = Colors.yellow;
     final center = Offset(size.width / 2, size.height / 2);
-    const n = 6;
+    const n = 5;
     for (var i = n; i >= 0; i--) {
       canvas.drawCircle(
         center,
-        size.height * (i + 3) / 6,
+        size.height * (i + 3) / 7,
         paint
           ..color = Color.lerp(
             Colors.yellow,

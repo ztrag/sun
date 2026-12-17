@@ -5,11 +5,6 @@ void main() {
   runApp(const MyApp());
 }
 
-// Fitzpatrick skin types
-//
-// 2. On position changed -> curl uvindexapi.com
-// 3. On response, present plot ->
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -18,6 +13,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Sun',
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        overscroll: false,
+      ),
       theme: ThemeData(
         brightness: Brightness.dark,
         colorScheme: .fromSeed(
