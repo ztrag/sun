@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sun/daylight/daylight_widget.dart';
 import 'package:sun/presentation/uv_index_summary.dart';
@@ -21,6 +23,8 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
   final HoveringItem<UvIndexTime> current = HoveringItem(
     UvIndexTime(dateTime: DateTime.now(), uvIndex: 0),
   );
+  late final AppLifecycleListener _listener;
+  Timer? minuteTick;
 
   List<int> minutesToBurn = [];
   List<UvIndexTime> uvIndices = [];
@@ -32,12 +36,28 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
     _onLatLng();
     LocationStore().latLng.addListener(_onLatLng);
     selected.addListener(_onSelected);
+    _onMinuteTick();
+    _listener = AppLifecycleListener(
+      onResume: () {
+        _onMinuteTick();
+      },
+      onPause: () {
+        minuteTick?.cancel();
+        minuteTick = null;
+      },
+      onHide: () {
+        minuteTick?.cancel();
+        minuteTick = null;
+      }
+    );
   }
 
   @override
   void dispose() {
     LocationStore().latLng.removeListener(_onLatLng);
     selected.dispose();
+    _listener.dispose();
+    minuteTick?.cancel();
     super.dispose();
   }
 
@@ -112,5 +132,18 @@ class _UvIndicesWidgetState extends State<UvIndicesWidget> {
           UvIndicesListView(data: detailUvIndices),
       ],
     );
+  }
+
+  void _onMinuteTick([Timer? timer]) {
+    final now = DateTime.now();
+    final duration = Duration(
+      milliseconds: 60000 - now.millisecondsSinceEpoch % 60000,
+    );
+    minuteTick?.cancel();
+    minuteTick = Timer(duration, _onMinuteTick);
+
+    if (current.value == current.selected && uvIndices.isNotEmpty) {
+      current.value = interpolateUvIndex(DateTime.now(), uvIndices);
+    }
   }
 }
